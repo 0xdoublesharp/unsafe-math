@@ -9,7 +9,7 @@ Preserve existing arithmetic results and imports while completing the API and re
 - Keep exact, per-file coverage gates for every production source and reject incomplete or stale reports.
 - Run gas comparisons after coverage using uninstrumented Solidity 0.8.19, no optimizer, and the Paris EVM.
 - Compile each README example independently and verify the extracted package at both API minimum versions.
-- Keep dependencies, compiler binaries, build output, temporary files, and raw evidence on Scratch.
+- Keep dependencies, compiler binaries, build output, and temporary files out of version control.
 - Refresh the README, compact logo, gas chart, and measured report. Finish with an independent review. Publication remains a separate action.
 
 ## Validation

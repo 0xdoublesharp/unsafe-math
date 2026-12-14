@@ -28,9 +28,14 @@ failure_persist_dir = "${dir.replaceAll('\\', '/')}/fuzz-failures"
     if (path.basename(name) !== name || !name.endsWith('.sol')) throw new Error('Invalid consumer filename');
     fs.writeFileSync(path.join(dir, 'src', name), content);
   }
-  await runForge(
-    [options.test ? 'test' : 'build', '--out', path.join(dir, 'out'), '--cache-path', path.join(dir, 'cache')],
-    { root: dir, version }
-  );
+  const args = [
+    options.test ? 'test' : 'build',
+    '--out',
+    path.join(dir, 'out'),
+    '--cache-path',
+    path.join(dir, 'cache'),
+  ];
+  if (options.capture) args.push('--json', '-vv');
+  return runForge(args, { root: dir, version, capture: options.capture });
 }
 module.exports = { compileConsumer };

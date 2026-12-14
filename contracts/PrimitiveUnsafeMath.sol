@@ -2,7 +2,7 @@
 pragma solidity ^0.8.0;
 
 /// @notice Standalone unchecked uint256 and int256 arithmetic for Solidity 0.8.0+.
-/// @dev No wrapper types or operator imports. Zero divisors return zero.
+/// @dev Arithmetic wraps modulo 2^256. Division and remainder return zero for a zero divisor.
 library PrimitiveUnsafeMath {
     /*********************
      * uint256 ->
@@ -56,7 +56,7 @@ library PrimitiveUnsafeMath {
         }
     }
 
-    /// @dev Returns the exponentiation of two unsigned integers
+    /// @dev Returns the power modulo 2^256. Zero raised to zero returns one.
     /// @param _uint256 The first unsigned integer
     /// @param _exponent The second unsigned integer
     /// @return The exponentiation of the two unsigned integers
@@ -147,7 +147,7 @@ library PrimitiveUnsafeMath {
         }
     }
 
-    /// @dev Truncates toward zero; zero divisors return zero and MIN / -1 wraps to MIN.
+    /// @dev Truncates toward zero. A zero divisor returns zero and int256.min / -1 wraps to int256.min.
     /// @param _int256 The first signed integer
     /// @param _divisor The second signed integer
     /// @return The division of the two signed integers
@@ -160,7 +160,7 @@ library PrimitiveUnsafeMath {
         return result;
     }
 
-    /// @dev Uses the dividend's sign; zero divisors and MIN % -1 return zero.
+    /// @dev A nonzero remainder has the dividend's sign. A zero divisor and int256.min % -1 both return zero.
     /// @param _int256 The first signed integer
     /// @param _divisor The second signed integer
     /// @return The remainder of the division of the two signed integers

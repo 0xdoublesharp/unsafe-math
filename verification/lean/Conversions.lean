@@ -49,6 +49,19 @@ theorem shifts_ge_256 (x count : BitVec 256) (h : 256 ≤ count.toNat) :
   rw [BitVec.shiftLeft_eq', BitVec.ushiftRight_eq']
   exact ⟨BitVec.shiftLeft_eq_zero h, BitVec.ushiftRight_eq_zero h⟩
 
+-- Avoid materializing an enormous intermediate Nat for a full-word left shift.
+def boundedShifts (x count : BitVec 256) : BitVec 256 × BitVec 256 :=
+  if count.toNat < 256 then (x <<< count, x >>> count) else (0#256, 0#256)
+
+theorem boundedShifts_spec (x count : BitVec 256) :
+    boundedShifts x count = (x <<< count, x >>> count) := by
+  unfold boundedShifts
+  split
+  · rfl
+  next h =>
+    obtain ⟨hl, hr⟩ := shifts_ge_256 x count (Nat.le_of_not_lt h)
+    rw [hl, hr]
+
 theorem lshift_spec (x count : BitVec 256) :
     (x <<< count).toNat =
       if count.toNat < 256 then (x.toNat * 2 ^ count.toNat) % 2 ^ 256 else 0 := by

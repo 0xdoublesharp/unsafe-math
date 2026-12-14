@@ -1,10 +1,25 @@
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const { verifyCoverage, files, functionCounts } = require('./check-coverage.cjs');
 const { parseGas } = require('./gas-report.cjs');
 const { verifyForge } = require('./forge.cjs');
+
+test('build paths default to the checkout and accept only absolute overrides', () => {
+  const root = path.resolve(__dirname, '..');
+  const readPath = (value) =>
+    spawnSync(process.execPath, ['-p', "require('./scripts/paths.cjs').outputDir"], {
+      cwd: root,
+      env: { ...process.env, UNSAFE_MATH_BUILD_DIR: value },
+      encoding: 'utf8',
+    });
+  assert.equal(readPath(undefined).stdout.trim(), path.join(root, '.unsafe-math'));
+  const custom = path.join(root, 'custom build');
+  assert.equal(readPath(custom).stdout.trim(), custom);
+  assert.match(readPath('relative').stderr, /must be an absolute path/);
+});
 
 function completeCoverage() {
   const rows = files.map(

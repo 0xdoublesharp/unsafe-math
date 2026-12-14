@@ -18,14 +18,14 @@ Use the filename only, including `.yml`. The workflow lives at `.github/workflow
 
 ## Future releases
 
-1. Update `package.json`, the changelog, and affected documentation. Run `pnpm install --frozen-lockfile` and `pnpm validate`. Merge or push the validated source to `main`.
-2. Create and push a stable `vX.Y.Z` tag matching the package version, then publish its GitHub release. Publishing the release triggers the npm workflow; pushing the tag alone does not.
-3. The workflow checks the tag, source history, and packaged files; runs the full validation suite; packs the source; and publishes with provenance.
+1. Update `package.json`, the changelog, and affected documentation. Run `pnpm install --frozen-lockfile`, `pnpm validate`, and `pnpm proof:lean`. Merge or push the validated source to `main`.
+2. Confirm both CI jobs passed on the release commit. Create and push a stable `vX.Y.Z` tag matching the package version, then publish its GitHub release to trigger the npm workflow.
+3. The workflow checks the tag, source history, and packaged files. It runs `pnpm validate`, packs the source, and publishes with provenance.
 4. Its final step verifies the npm package's name and version, downloads its public tarball, and checks the archive integrity against the uploaded archive.
 
 Draft releases, prereleases, forks, and manual runs from feature branches cannot publish through this workflow. Development CI does not publish.
 
-The npm archive includes the [Lean proof sources and local checker](formal-verification.md). When a contract or proof changes, review the source correspondence and run `pnpm proof:lean` locally before tagging. Package validation checks that the archive contains the exact proof files. The hosted workflows do not install or run Lean.
+The npm archive includes the [Lean proof sources and standalone checker](formal-verification.md). Package validation checks the exact proof files. CI checks the proofs and compares Lean with the TypeScript reference in a separate job. The Solidity comparison runs in `pnpm validate` in both CI and the publishing workflow.
 
 ## Manual publishing and recovery
 

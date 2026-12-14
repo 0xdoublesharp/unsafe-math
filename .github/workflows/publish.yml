@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing stable release tag, such as v0.0.19
+        description: Existing stable release tag, such as v0.0.20
         required: true
         type: string
       verify_only:

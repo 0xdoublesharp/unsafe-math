@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.20, 2026-12-14
+
+- Compare Lean and compiled Solidity against the same independent TypeScript BigInt reference in CI. Each comparison checks 95 results for each of 256 input pairs.
+- Prove that the bounded shift evaluator agrees with 256-bit logical shifts for every shift count. The package includes all 44 public Lean theorems and the standalone checker.
+- Simplify development setup. Build outputs now default to the ignored `.unsafe-math/` directory. An absolute `UNSAFE_MATH_BUILD_DIR` still overrides it.
+- Clarify bitwise masks, shifts, casts, and exceptional arithmetic in Solidity comments. The public APIs and executable Solidity code are unchanged.
+
 ## 0.0.19, 2026-12-14
 
 - Apply `U256` bitwise helpers directly to the underlying integers. With Solidity 0.8.19 and optimization disabled, `and`, `or` and `xor` each use 84 gas instead of 132, and `not` uses 61 instead of 104. Arithmetic behavior, imports and public APIs are unchanged.
@@ -14,7 +21,7 @@
 - Run correctness and coverage checks on Solidity 0.8.38, with its pinned official compiler checksum and commit. Keep primitive compatibility at 0.8.0 and the full API and gas comparisons at 0.8.19.
 - Publish stable GitHub releases through npm trusted publishing with provenance, bounded registry retries, verification-only recovery, and public tarball integrity checks.
 - Point package metadata and publishing at the 0xdoublesharp GitHub organization.
-- Refresh development and release instructions; keep checkouts on backed-up storage and disposable dependencies and build outputs on Scratch.
+- Refresh the development and release instructions.
 - Preserve all arithmetic behavior, Solidity imports, and public APIs.
 
 ## 0.0.17, 2026-10-22

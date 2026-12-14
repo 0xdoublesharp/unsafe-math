@@ -6,6 +6,9 @@ pragma solidity ^0.8.19;
 import {I256} from './types/I256.sol';
 import {U256} from './types/U256.sol';
 
+/// @notice Wrapping arithmetic, bitwise operations, and integer conversions for 256-bit values.
+/// @dev Arithmetic wraps modulo 2^256. Division and remainder return zero for a zero divisor.
+/// Narrowing keeps the low bits. Signed conversions use the destination's high bit as the sign bit.
 library UnsafeMath {
     /*********************
      * uint256 ->
@@ -59,7 +62,7 @@ library UnsafeMath {
         }
     }
 
-    /// @dev Returns the exponentiation of two unsigned integers
+    /// @dev Returns the power modulo 2^256. Zero raised to zero returns one.
     /// @param _uint256 The first unsigned integer
     /// @param _exponent The second unsigned integer
     /// @return The exponentiation of the two unsigned integers
@@ -150,7 +153,7 @@ library UnsafeMath {
         }
     }
 
-    /// @dev Truncates toward zero; zero divisors return zero and MIN / -1 wraps to MIN.
+    /// @dev Truncates toward zero. A zero divisor returns zero and int256.min / -1 wraps to int256.min.
     /// @param _int256 The first signed integer
     /// @param _divisor The second signed integer
     /// @return The division of the two signed integers
@@ -163,7 +166,7 @@ library UnsafeMath {
         return result;
     }
 
-    /// @dev Uses the dividend's sign; zero divisors and MIN % -1 return zero.
+    /// @dev A nonzero remainder has the dividend's sign. A zero divisor and int256.min % -1 both return zero.
     /// @param _int256 The first signed integer
     /// @param _divisor The second signed integer
     /// @return The remainder of the division of the two signed integers
@@ -187,7 +190,7 @@ library UnsafeMath {
         return I256.wrap(_i256);
     }
 
-    /// @dev Wraps a uint256 into an I256
+    /// @dev Reinterprets all 256 bits as signed. Values at or above 2^255 become negative.
     /// @param _i256 The uint256 to wrap
     /// @return i256 The wrapped I256
     function asI256(uint256 _i256) internal pure returns (I256 i256) {
@@ -680,7 +683,7 @@ library UnsafeMath {
         return I256.wrap(mul(I256.unwrap(_i256), _multiplier));
     }
 
-    /// @dev Divides an I256 by an int256
+    /// @dev Truncates toward zero. A zero divisor returns zero and int256.min / -1 wraps to int256.min.
     /// @param _i256 The I256 to divide
     /// @param _divisor The int256 to divide by
     /// @return i256 The result of the division
@@ -688,7 +691,7 @@ library UnsafeMath {
         return I256.wrap(div(I256.unwrap(_i256), _divisor));
     }
 
-    /// @dev Divides an I256 by an int256 and returns the remainder
+    /// @dev Returns zero for a zero divisor. A nonzero remainder has the dividend's sign.
     /// @param _i256 The I256 to divide
     /// @param _divisor The int256 to divide by
     /// @return i256 The remainder of the division
@@ -696,33 +699,33 @@ library UnsafeMath {
         return I256.wrap(mod(I256.unwrap(_i256), _divisor));
     }
 
-    /// @dev Logical and of an I256 and an int256
-    /// @param _i256 The I256 to and
-    /// @param _value The int256 to and with
-    /// @return i256 The result of the and
+    /// @dev Applies a bitwise AND mask.
+    /// @param _i256 The input value.
+    /// @param _value The bit mask.
+    /// @return i256 The bits set in both operands.
     function and(I256 _i256, int256 _value) internal pure returns (I256 i256) {
         return I256.wrap(I256.unwrap(_i256) & _value);
     }
 
-    /// @dev Logical or of an I256 and an int256
-    /// @param _i256 The I256 to or
-    /// @param _value The int256 to or with
-    /// @return i256 The result of the or
+    /// @dev Applies a bitwise OR mask.
+    /// @param _i256 The input value.
+    /// @param _value The bit mask.
+    /// @return i256 The bits set in either operand or both.
     function or(I256 _i256, int256 _value) internal pure returns (I256 i256) {
         return I256.wrap(I256.unwrap(_i256) | _value);
     }
 
-    /// @dev Logical xor of an I256 and an int256
-    /// @param _i256 The I256 to xor
-    /// @param _value The int256 to xor with
-    /// @return i256 The result of the xor
+    /// @dev Applies a bitwise XOR mask.
+    /// @param _i256 The input value.
+    /// @param _value The bit mask.
+    /// @return i256 The bits set in exactly one operand.
     function xor(I256 _i256, int256 _value) internal pure returns (I256 i256) {
         return I256.wrap(I256.unwrap(_i256) ^ _value);
     }
 
-    /// @dev Logical not of an I256
-    /// @param _i256 The I256 to not
-    /// @return i256 The result of the not
+    /// @dev Inverts all 256 bits.
+    /// @param _i256 The input value.
+    /// @return i256 The bitwise complement.
     function not(I256 _i256) internal pure returns (I256 i256) {
         return I256.wrap(~I256.unwrap(_i256));
     }
@@ -730,7 +733,7 @@ library UnsafeMath {
     /// @dev Compares an I256 to an int256 for equality
     /// @param _i256 The I256 to compare
     /// @param _value The int256 to compare to
-    /// @return equal True if the I256 and int256 are equal
+    /// @return True if the I256 and int256 are equal
     function eq(I256 _i256, int256 _value) internal pure returns (bool) {
         return I256.unwrap(_i256) == _value;
     }
@@ -738,7 +741,7 @@ library UnsafeMath {
     /// @dev Compares an I256 to an int256 for inequality
     /// @param _i256 The I256 to compare
     /// @param _value The int256 to compare to
-    /// @return equal True if the I256 and int256 are not equal
+    /// @return True if the I256 and int256 are not equal
     function neq(I256 _i256, int256 _value) internal pure returns (bool) {
         return I256.unwrap(_i256) != _value;
     }
@@ -746,7 +749,7 @@ library UnsafeMath {
     /// @dev Compares an I256 to an int256 for greater than
     /// @param _i256 The I256 to compare
     /// @param _value The int256 to compare to
-    /// @return equal True if the I256 is greater than the int256
+    /// @return True if the I256 is greater than the int256
     function gt(I256 _i256, int256 _value) internal pure returns (bool) {
         return I256.unwrap(_i256) > _value;
     }
@@ -754,7 +757,7 @@ library UnsafeMath {
     /// @dev Compares an I256 to an int256 for greater than or equal to
     /// @param _i256 The I256 to compare
     /// @param _value The int256 to compare to
-    /// @return equal True if the I256 is greater than or equal to the int256
+    /// @return True if the I256 is greater than or equal to the int256
     function gte(I256 _i256, int256 _value) internal pure returns (bool) {
         return I256.unwrap(_i256) >= _value;
     }
@@ -762,7 +765,7 @@ library UnsafeMath {
     /// @dev Compares an I256 to an int256 for less than
     /// @param _i256 The I256 to compare
     /// @param _value The int256 to compare to
-    /// @return equal True if the I256 is less than the int256
+    /// @return True if the I256 is less than the int256
     function lt(I256 _i256, int256 _value) internal pure returns (bool) {
         return I256.unwrap(_i256) < _value;
     }
@@ -770,7 +773,7 @@ library UnsafeMath {
     /// @dev Compares an I256 to an int256 for less than or equal to
     /// @param _i256 The I256 to compare
     /// @param _value The int256 to compare to
-    /// @return equal True if the I256 is less than or equal to the int256
+    /// @return True if the I256 is less than or equal to the int256
     function lte(I256 _i256, int256 _value) internal pure returns (bool) {
         return I256.unwrap(_i256) <= _value;
     }
@@ -779,7 +782,7 @@ library UnsafeMath {
      * U256 ->
      *********************/
 
-    /// @dev Wraps an int256 into a U256.
+    /// @dev Reinterprets all 256 bits as unsigned. For example, -1 becomes uint256.max.
     /// @param _i256 The int256 to wrap.
     /// @return u256 The wrapped U256.
     function asU256(int256 _i256) internal pure returns (U256 u256) {
@@ -1274,7 +1277,7 @@ library UnsafeMath {
     }
 
     /**
-     * @dev Divide a U256 number by a uint256 number.
+     * @dev Returns the quotient, or zero when the divisor is zero.
      * @param _u256 The U256 number to divide.
      * @param _divisor The uint256 number to divide by.
      * @return u256 The result of dividing _u256 by _divisor.
@@ -1283,7 +1286,7 @@ library UnsafeMath {
         return U256.wrap(div(U256.unwrap(_u256), _divisor));
     }
 
-    /// @dev Get the modulus of a U256 and a uint256
+    /// @dev Returns the remainder, or zero when the divisor is zero.
     /// @param _u256 The U256 to be divided
     /// @param _divisor The divisor
     /// @return u256 The result of the modulo operation
@@ -1291,7 +1294,7 @@ library UnsafeMath {
         return U256.wrap(mod(U256.unwrap(_u256), _divisor));
     }
 
-    /// @notice Raise a U256 to the power of a uint256
+    /// @notice Returns the power modulo 2^256. Zero raised to zero returns one.
     /// @param _u256 The base
     /// @param _exponent The exponent
     /// @return u256 The result of raising `_u256` to the power of `_exponent`
@@ -1299,65 +1302,65 @@ library UnsafeMath {
         return U256.wrap(exp(U256.unwrap(_u256), _exponent));
     }
 
-    /// @dev Right shift a uint256 by a uint256.
-    /// @param _u256 uint256 to right shift
-    /// @param _shift uint256 to shift by
-    /// @return u256 uint256 result of right shift
+    /// @dev Shifts right and fills high bits with zeros. Counts of 256 or more return zero.
+    /// @param _u256 The value to shift.
+    /// @param _shift The full 256-bit shift count.
+    /// @return u256 The shifted value.
     function rshift(U256 _u256, U256 _shift) internal pure returns (U256 u256) {
         return U256.wrap(U256.unwrap(_u256) >> U256.unwrap(_shift));
     }
 
-    /// @dev Left shift a U256 by a U256.
-    /// @param _u256 U256 to left shift
-    /// @param _shift U256 to shift by
-    /// @return u256 U256 result of left shift
+    /// @dev Shifts left and discards high bits. Counts of 256 or more return zero.
+    /// @param _u256 The value to shift.
+    /// @param _shift The full 256-bit shift count.
+    /// @return u256 The shifted value.
     function lshift(U256 _u256, U256 _shift) internal pure returns (U256 u256) {
         return U256.wrap(U256.unwrap(_u256) << U256.unwrap(_shift));
     }
 
-    /// @dev Right shift a U256 by a uint256.
-    /// @param _u256 U256 to right shift
-    /// @param _shift uint256 to shift by
-    /// @return u256 U256 result of right shift
+    /// @dev Shifts right and fills high bits with zeros. Counts of 256 or more return zero.
+    /// @param _u256 The value to shift.
+    /// @param _shift The full 256-bit shift count.
+    /// @return u256 The shifted value.
     function rshift(U256 _u256, uint256 _shift) internal pure returns (U256 u256) {
         return U256.wrap(U256.unwrap(_u256) >> _shift);
     }
 
-    /// @dev Left shift a U256 by a uint256.
-    /// @param _u256 U256 to left shift
-    /// @param _shift uint256 to shift by
-    /// @return u256 U256 result of left shift
+    /// @dev Shifts left and discards high bits. Counts of 256 or more return zero.
+    /// @param _u256 The value to shift.
+    /// @param _shift The full 256-bit shift count.
+    /// @return u256 The shifted value.
     function lshift(U256 _u256, uint256 _shift) internal pure returns (U256 u256) {
         return U256.wrap(U256.unwrap(_u256) << _shift);
     }
 
-    /// @dev logical and between the input and the value
-    /// @param _u256 input
-    /// @param _value value
-    /// @return u256 the result of the logical and
+    /// @dev Applies a bitwise AND mask.
+    /// @param _u256 The input value.
+    /// @param _value The bit mask.
+    /// @return u256 The bits set in both operands.
     function and(U256 _u256, uint256 _value) internal pure returns (U256 u256) {
         return U256.wrap(U256.unwrap(_u256) & _value);
     }
 
-    /// @dev logical or between the input and the value
-    /// @param _u256 input
-    /// @param _value value
-    /// @return u256 the result of the logical or
+    /// @dev Applies a bitwise OR mask.
+    /// @param _u256 The input value.
+    /// @param _value The bit mask.
+    /// @return u256 The bits set in either operand or both.
     function or(U256 _u256, uint256 _value) internal pure returns (U256 u256) {
         return U256.wrap(U256.unwrap(_u256) | _value);
     }
 
-    /// @dev logical xor between the input and the value
-    /// @param _u256 input
-    /// @param _value value
-    /// @return u256 the result of the logical xor
+    /// @dev Applies a bitwise XOR mask.
+    /// @param _u256 The input value.
+    /// @param _value The bit mask.
+    /// @return u256 The bits set in exactly one operand.
     function xor(U256 _u256, uint256 _value) internal pure returns (U256 u256) {
         return U256.wrap(U256.unwrap(_u256) ^ _value);
     }
 
-    /// @dev logical not of the input
-    /// @param _u256 input
-    /// @return u256 the result of the logical not
+    /// @dev Inverts all 256 bits.
+    /// @param _u256 The input value.
+    /// @return u256 The bitwise complement.
     function not(U256 _u256) internal pure returns (U256 u256) {
         return U256.wrap(~U256.unwrap(_u256));
     }

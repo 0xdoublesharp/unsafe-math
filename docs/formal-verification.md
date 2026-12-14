@@ -8,19 +8,34 @@ For example, the word with every bit set represents both the largest `uint256` a
 
 Use Node.js 24 and [Elan](https://github.com/leanprover/elan), the Lean toolchain manager. The [toolchain file](../verification/lean/lean-toolchain) selects Lean 4.36.0. Elan can download it on first use. The proofs use Lean's standard library and require no Lake packages, Solidity compiler or chain access.
 
-From the repository root, run the following command.
+From a source checkout, run the proof and TypeScript comparison together.
 
 ```sh
 pnpm proof:lean
 ```
 
-From a project with the npm package installed, run the same checker directly.
+With the npm package installed, run the standalone checker to verify the 44 public theorems, their axioms, and the reviewed Solidity source hashes.
 
 ```sh
 node node_modules/@0xdoublesharp/unsafe-math/verification/lean/check.cjs
 ```
 
-On a workstation using the shared compute broker, run `compute run --class heavy --where local --workload unsafe-math-lean --require-tool lean -- pnpm proof:lean` from the checkout. The checker uses the assigned thread count with a default of two. It passes the sources to Lean in memory. The proof run is opt-in and independent of the Foundry tests, CI and publication.
+## Comparing Lean, TypeScript, and Solidity
+
+The [TypeScript reference](https://github.com/0xdoublesharp/unsafe-math/blob/v0.0.20/verification/reference.mts) uses native BigInt arithmetic. It interprets the same word with `BigInt.asUintN` and `BigInt.asIntN`, handles zero divisors explicitly, and reduces intermediate powers modulo 2^256.
+
+Both comparisons run from a source checkout. The npm archive omits the test harnesses.
+
+| Command | What runs |
+| :--- | :--- |
+| `pnpm proof:lean` | Lean checks the proofs, then the evaluator imports those checked modules and returns signed and unsigned decimal results. CI runs this job separately. |
+| `pnpm test:reference` | Foundry compiles a Solidity 0.8.19 test contract that calls the library. TypeScript checks the returned ABI words. This runs as part of `pnpm validate`. |
+
+Each evaluator receives the same 256 input pairs. They include 144 combinations of edge values, 62 cases around narrower sign boundaries, and 50 pairs generated from a fixed seed. Examples include `0 ** 0`, `int256.min / -1`, `-5 % 2`, and shifts by 255, 256, 257, and the largest unsigned word.
+
+For every pair, the runner checks both input words and 95 results, including signed and unsigned casts at all 32 integer widths. Each evaluator must match 24,320 results. Missing or reordered rows, malformed values, and incorrect results fail the check. A result mismatch identifies the input pair, operation, and both values.
+
+The comparisons exercise selected calls and inputs. Only the Lean theorems establish properties for all inputs covered by their hypotheses. The separate Foundry tests exercise the API overloads and run seeded fuzz tests.
 
 ## What the theorems establish
 
@@ -28,7 +43,7 @@ On a workstation using the shared compute broker, run `compute run --class heavy
 | :--- | ---: | :--- |
 | [Arithmetic](../verification/lean/Arithmetic.lean) | 19 | Addition, subtraction, multiplication, increment and decrement wrap modulo 2^256. Signed results are the unique congruent integers in the signed range. Unsigned exponentiation agrees with modular powers and an independent square-and-multiply model, including zero to the zeroth power. |
 | [Division](../verification/lean/Division.lean) | 10 | Both division and remainder return zero on a zero divisor. For nonzero divisors the remainder magnitude is smaller than the divisor magnitude. The quotient and remainder reconstruct the dividend. Signed results use truncation toward zero and the signed overflow case wraps. |
-| [Conversions](../verification/lean/Conversions.lean) | 8 | Changing signedness at 256 bits preserves the word. Narrowing retains the low bits and signed conversion interprets the new sign bit. Widening then narrowing preserves the input. Logical shifts use the full count and yield zero at 256 or above. |
+| [Conversions](../verification/lean/Conversions.lean) | 9 | Changing signedness at 256 bits preserves the word. Narrowing retains the low bits and signed conversion interprets the new sign bit. Widening then narrowing preserves the input. The bounded evaluator agrees with logical shifts for every count, including counts of 256 or more, which give zero. |
 | [Bitwise](../verification/lean/Bitwise.lean) | 6 | Direct helpers agree with the wrapped operator model. Each result bit follows the corresponding Boolean operation. Complementary masks partition a word. Equality preserves bits and ordering respects the signed or unsigned interpretation. |
 
 ### Division and remainder

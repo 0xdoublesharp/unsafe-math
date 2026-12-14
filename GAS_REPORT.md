@@ -61,14 +61,14 @@ Shift gas measurements use a primitive count of 2. Correctness tests cover all f
 
 ## Reproduce
 
-Install the pinned tools and dependencies using the [development instructions](README.md#development), then run:
+Install the pinned tools and dependencies using the [development instructions](README.md#development). Run either command below.
 
 ```sh
 pnpm test:gas
-# Run every release check, including gas after coverage:
+# Run the full Foundry suite, including gas after coverage
 pnpm validate
 ```
 
 `test:gas` pins the compiler, EVM, optimizer and via-IR settings above and verifies them against the compiler metadata for all ten measured contracts. Coverage instrumentation never supplies the gas measurements. The report parser requires exactly 97 successful tests, two positive measurements per test, and the full expected operation list. It clears old reports before each run.
 
-Raw test output and measurement JSON remain under `<UNSAFE_MATH_BUILD_DIR>/gas/` on Scratch. Only this summary and the chart belong in the package. The readings apply to the compiler settings above; benchmark the contracts and settings you deploy.
+The report writes raw test output to `gas/tests.json` and measurements to `gas/measurements.json` under the build directory (default `.unsafe-math/`). The readings apply to the compiler settings above. Benchmark the contracts and settings you deploy.

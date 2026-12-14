@@ -41,7 +41,7 @@ const { testPrimitive } = require('./check-compat.cjs');
     assert.equal(
       path.resolve(receipt.filename),
       path.join(dir, path.basename(receipt.filename)),
-      'Archive escaped Scratch'
+      'Archive escaped the package output directory'
     );
     execFileSync('tar', ['-xzf', receipt.filename, '-C', dir]);
     for (const file of expected.filter((file) => file !== 'package.json')) {

@@ -1,0 +1,3 @@
+# Keep the reviewed Solidity hashes and Markdown examples stable across checkouts.
+*.sol text eol=lf
+*.md text eol=lf
