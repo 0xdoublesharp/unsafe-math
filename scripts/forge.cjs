@@ -19,7 +19,7 @@ async function runForge(args, options = {}) {
   fs.mkdirSync(temp, { recursive: true });
   const info = execFileSync('forge', ['--version'], { encoding: 'utf8' });
   const isForgeds = verifyForge(info);
-  const env = { ...process.env, UNSAFE_MATH_BUILD_DIR: outputDir, TMPDIR: temp };
+  const env = { ...process.env, ...options.env, UNSAFE_MATH_BUILD_DIR: outputDir, TMPDIR: temp };
   if (args[0] !== 'fmt') env.FOUNDRY_SOLC_VERSION = await ensureSolc(options.version || '0.8.38');
   const command = [...args];
   if (isForgeds && args[0] !== 'fmt') {

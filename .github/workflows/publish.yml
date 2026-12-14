@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing stable release tag, such as v0.0.17
+        description: Existing stable release tag, such as v0.0.19
         required: true
         type: string
       verify_only:
@@ -22,13 +22,53 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    # Use the current verifier with the original package, even after main advances.
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.verify_only &&
+      github.repository == '0xdoublesharp/unsafe-math' && !github.event.repository.fork &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    defaults:
+      run:
+        working-directory: tagged
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          path: tagged
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check release identity and source
+        run: node ../scripts/release.cjs check
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - name: Pack the original tag
+        id: package
+        env:
+          UNSAFE_MATH_BUILD_DIR: ${{ runner.temp }}/unsafe-math-build
+        run: node ../scripts/release.cjs pack
+      - name: Verify published package
+        env:
+          RELEASE_ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: node ../scripts/release.cjs verify "$RELEASE_ARCHIVE"
+
   publish:
     # Publish only from the upstream repository. Forks never publish.
     if: >-
       github.repository == '0xdoublesharp/unsafe-math' &&
       !github.event.repository.fork &&
       ((github.event_name == 'release' && !github.event.release.draft && !github.event.release.prerelease) ||
-       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.verify_only))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -66,14 +106,11 @@ jobs:
         run: npm install --global npm@12.2.2 --ignore-scripts
       - run: pnpm install --frozen-lockfile
       - name: Validate release
-        run: |
-          node --test scripts/release.test.cjs
-          pnpm validate
+        run: pnpm validate
       - name: Pack validated source
         id: package
         run: node scripts/release.cjs pack
       - name: Publish through npm trusted publishing
-        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.verify_only }}
         env:
           RELEASE_ARCHIVE: ${{ steps.package.outputs.archive }}
         run: npm publish "$RELEASE_ARCHIVE" --access public --provenance --ignore-scripts

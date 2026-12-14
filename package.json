@@ -1,6 +1,6 @@
 {
   "name": "@0xdoublesharp/unsafe-math",
-  "version": "0.0.18",
+  "version": "0.0.19",
   "description": "Unchecked arithmetic for Solidity 0.8.0+, with user-defined operators for 0.8.19+",
   "repository": {
     "type": "git",
@@ -15,7 +15,8 @@
     "test": "node scripts/forge.cjs test --no-match-contract GasSavingsTest",
     "test:compat": "node scripts/check-compat.cjs",
     "test:gas": "node scripts/gas-report.cjs",
-    "test:tools": "node --test scripts/tooling.test.cjs",
+    "test:tools": "node --test scripts/tooling.test.cjs scripts/gas.test.cjs scripts/release.test.cjs",
+    "proof:lean": "node verification/lean/check.cjs",
     "coverage": "node scripts/coverage.cjs",
     "check:docs": "node scripts/check-docs.cjs",
     "check:package": "node scripts/check-package.cjs",
@@ -43,6 +44,10 @@
     "contracts/PrimitiveUnsafeMath.sol",
     "contracts/types/",
     "docs/assets/",
+    "docs/formal-verification.md",
+    "verification/lean/*.lean",
+    "verification/lean/lean-toolchain",
+    "verification/lean/check.cjs",
     "README.md",
     "GAS_REPORT.md",
     "LICENSE",

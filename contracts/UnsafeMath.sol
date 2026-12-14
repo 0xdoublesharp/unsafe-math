@@ -1336,7 +1336,7 @@ library UnsafeMath {
     /// @param _value value
     /// @return u256 the result of the logical and
     function and(U256 _u256, uint256 _value) internal pure returns (U256 u256) {
-        return _u256 & U256.wrap(_value);
+        return U256.wrap(U256.unwrap(_u256) & _value);
     }
 
     /// @dev logical or between the input and the value
@@ -1344,7 +1344,7 @@ library UnsafeMath {
     /// @param _value value
     /// @return u256 the result of the logical or
     function or(U256 _u256, uint256 _value) internal pure returns (U256 u256) {
-        return _u256 | U256.wrap(_value);
+        return U256.wrap(U256.unwrap(_u256) | _value);
     }
 
     /// @dev logical xor between the input and the value
@@ -1352,14 +1352,14 @@ library UnsafeMath {
     /// @param _value value
     /// @return u256 the result of the logical xor
     function xor(U256 _u256, uint256 _value) internal pure returns (U256 u256) {
-        return _u256 ^ U256.wrap(_value);
+        return U256.wrap(U256.unwrap(_u256) ^ _value);
     }
 
     /// @dev logical not of the input
     /// @param _u256 input
     /// @return u256 the result of the logical not
     function not(U256 _u256) internal pure returns (U256 u256) {
-        return ~_u256;
+        return U256.wrap(~U256.unwrap(_u256));
     }
 
     /// @dev Compare a U256 to a uint256 for equality

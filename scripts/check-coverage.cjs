@@ -69,20 +69,25 @@ function verifyCoverage(summary, lcov) {
       assert.equal(metrics[index].hit, counters[hit], `Summary/LCOV hit mismatch: ${file}`);
     }
     assert.ok(metrics[1].total > 0, 'Statement coverage is empty');
-    for (const [prefix, total, hitIndex] of [
-      ['DA:', 'LF', 1],
-      ['FNDA:', 'FNF', 0],
-      ['BRDA:', 'BRF', 3],
-    ]) {
-      const entries = lines
-        .filter((line) => line.startsWith(prefix))
-        .map((line) => line.slice(prefix.length).split(','));
-      assert.equal(entries.length, counters[total], `LCOV item count mismatch: ${file}`);
-      assert.ok(
-        entries.every((entry) => /^\d+$/.test(entry[hitIndex]) && Number(entry[hitIndex]) > 0),
-        `Uncovered LCOV item: ${file}`
-      );
-    }
+    // Capture the item identity separately from its positive hit count.
+    const itemIds = (prefix, total, pattern) => {
+      const ids = new Set();
+      for (const line of lines) {
+        if (!line.startsWith(prefix)) continue;
+        const match = pattern.exec(line.slice(prefix.length));
+        assert.ok(match, `Malformed or uncovered LCOV item in ${file}: ${line}`);
+        const id = match[1];
+        assert.ok(!ids.has(id), `Duplicate LCOV item in ${file}: ${line}`);
+        ids.add(id);
+      }
+      assert.equal(ids.size, total, `LCOV ${prefix} item count mismatch: ${file}`);
+      return ids;
+    };
+    itemIds('DA:', counters.LF, /^([1-9]\d*),[1-9]\d*(?:,[^,]+)?$/);
+    itemIds('BRDA:', counters.BRF, /^([1-9]\d*,\d+,\d+),[1-9]\d*$/);
+    const definitions = itemIds('FN:', counters.FNF, /^[1-9]\d*,(?:[1-9]\d*,)?(.+)$/);
+    const hits = itemIds('FNDA:', counters.FNF, /^[1-9]\d*,(.+)$/);
+    assert.deepEqual(hits, definitions, `LCOV function names differ: ${file}`);
   }
 }
 

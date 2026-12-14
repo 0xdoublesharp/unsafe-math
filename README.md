@@ -10,6 +10,7 @@
   <a href="#choose-your-api">Choose an API</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#gas-results">Gas results</a> ·
+  <a href="#formal-verification">Formal verification</a> ·
   <a href="#development">Development</a>
 </p>
 
@@ -210,7 +211,19 @@ contract SignedOperators {
 
 These are gas units measured **inside the test method**, excluding transaction and external dispatch costs. With operands `5` and `2`, both `UnsafeMath` and `PrimitiveUnsafeMath` use **84 gas** for their ordinary `uint256` addition methods, versus 203 for checked Solidity. The **132 gas** result belongs to the `U256` wrapper helpers and operators. The standalone library provides older-compiler compatibility with the same arithmetic implementations and gas costs. Comparisons and bitwise wrappers cost more than ordinary Solidity under these settings.
 
-See the [gas report](GAS_REPORT.md) for all arithmetic results, wrapper overhead, compiler settings, and reproduction steps. Measure your own compiler and optimizer configuration before making gas claims.
+In 0.0.19, the `U256` bitwise helpers match the cost of their `I256` counterparts under these settings. Each of `and`, `or`, and `xor` uses 84 gas, and `not` uses 61. See the [gas report](GAS_REPORT.md) for all arithmetic results, wrapper overhead, compiler settings, and reproduction steps. Measure your own compiler and optimizer configuration before making gas claims.
+
+## Formal verification
+
+The [Lean 4 proofs](docs/formal-verification.md) cover the mathematical model of the library's 256-bit operations. They establish wrapping arithmetic, exponentiation, signed and unsigned division and remainder, casts at every supported width, shifts, comparisons and bitwise operations. For example, the signed proofs show that the quotient and remainder reconstruct the dividend modulo 2^256 for every nonzero divisor, including `int256.min / -1`.
+
+The package includes the proof sources and a local checker. With Node.js 24 and [Elan](https://github.com/leanprover/elan) installed, run this from the package root.
+
+```sh
+node verification/lean/check.cjs
+```
+
+The checker pins Lean 4.36.0, checks the four Solidity source hashes and inspects each theorem's axioms. The hashes detect source changes. The correspondence between the Solidity code and the Lean definitions is reviewed manually. The proofs cover the model, while Foundry separately exercises the compiled Solidity. Lean is optional and runs outside `pnpm validate` and CI.
 
 ## Development
 
@@ -237,12 +250,13 @@ pnpm validate
 | `pnpm test:gas`                        | Uninstrumented comparisons on 0.8.19, Paris EVM, optimizer disabled               |
 | `pnpm check:docs`                      | Each of the seven examples above compiles on its minimum compiler                 |
 | `pnpm check:package`                   | Exact archive contents, extracted full-API compilation, extracted primitive tests |
-| `pnpm test:tools`                      | Coverage and gas-report gates reject incomplete results                           |
-| `node --test scripts/release.test.cjs` | Release identity, registry retries, and published archive verification            |
+| `pnpm test:tools`                      | Coverage, gas reporting, release identity, registry retries, and archive integrity |
 | `pnpm validate`                        | All of the above, with gas measurements after coverage                            |
 
-Builds, compilers, caches, and reports default to `/Volumes/Scratch/unsafe-math/build/<checkout>-<path-hash>`. The launcher stops if Scratch is missing. On an ephemeral CI runner, set `UNSAFE_MATH_BUILD_DIR` and `TMPDIR` to absolute disposable directories. CI runs the same locked install and validation command, followed by the release-tooling tests. The publishing workflow runs both before publishing.
+Builds, compilers, caches, and reports default to `/Volumes/Scratch/unsafe-math/build/<checkout>-<path-hash>`. The launcher stops if Scratch is missing. On an ephemeral CI runner, set `UNSAFE_MATH_BUILD_DIR` and `TMPDIR` to absolute disposable directories. CI and the publishing workflow both run the locked install and `pnpm validate`, including the release tests.
 
-Coverage includes all four production files and every conversion width, wrapper, and shift overload. Branch coverage is reported as N/A because the production files have no instrumented branches. Correctness tests explicitly cover the exceptional arithmetic cases described above.
+Coverage includes all four production files and every conversion width, wrapper, and shift overload. The checker rejects duplicate line, function and branch records and requires matching function definitions and hit records. Branch coverage is reported as N/A because the production files have no instrumented branches. Correctness tests explicitly cover the exceptional arithmetic cases described above.
+
+For a local proof run from a source checkout, use `pnpm proof:lean`. The [verification guide](docs/formal-verification.md) describes each model, its assumptions and the review process for source changes. For npm recovery, the [verification-only workflow](https://github.com/0xdoublesharp/unsafe-math/blob/main/docs/releasing.md#manual-publishing-and-recovery) compares the public archive with the original tag even after `main` advances.
 
 [Changelog](CHANGELOG.md) · [Release workflow](https://github.com/0xdoublesharp/unsafe-math/blob/main/docs/releasing.md) · [MIT license](LICENSE)

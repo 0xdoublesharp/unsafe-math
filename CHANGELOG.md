@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.19, 2026-12-14
+
+- Apply `U256` bitwise helpers directly to the underlying integers. With Solidity 0.8.19 and optimization disabled, `and`, `or` and `xor` each use 84 gas instead of 132, and `not` uses 61 instead of 104. Arithmetic behavior, imports and public APIs are unchanged.
+- Pin the gas benchmark settings, verify compiler metadata for every measured contract and reject zero gas readings.
+- Reject duplicate coverage records and mismatched function names. Include the release tests in `pnpm validate`.
+- Verify an existing npm release against its original Git tag even after the package on `main` changes.
+- Include optional [Lean proofs](docs/formal-verification.md) of the 256-bit model, with a pinned toolchain, source checks and an axiom check for each public theorem.
+
 ## 0.0.18, 2026-11-08
 
 - Update Prettier to 3.9.10, pnpm to 12.18.0, Foundry to v1.9.0, and the publishing CLI to npm 12.2.2. Use Node.js 24 for development and CI.

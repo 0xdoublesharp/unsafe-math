@@ -6,6 +6,45 @@ const { outputDir } = require('./paths.cjs');
 const { runForge } = require('./forge.cjs');
 const { ensureSolc } = require('./solc.cjs');
 
+const gasVersion = '0.8.19';
+const gasOut = path.join(outputDir, 'out');
+const gasSettings = { evm: 'paris', optimizer: false, optimizerRuns: 0, viaIR: false };
+const gasEnv = {
+  FOUNDRY_EVM_VERSION: gasSettings.evm,
+  FOUNDRY_OPTIMIZER: String(gasSettings.optimizer),
+  FOUNDRY_OPTIMIZER_RUNS: String(gasSettings.optimizerRuns),
+  FOUNDRY_VIA_IR: String(gasSettings.viaIR),
+};
+
+function verifyGasArtifacts(readFile = fs.readFileSync) {
+  for (const name of [
+    'TestUint256',
+    'TestInt256',
+    'TestUnsafeMathUint256',
+    'TestUnsafeMathU256',
+    'TestU256',
+    'TestUnsafeMathInt256',
+    'TestUnsafeMathI256',
+    'TestI256',
+    'TestPrimitiveUint256',
+    'TestPrimitiveInt256',
+  ]) {
+    const artifact = JSON.parse(readFile(path.join(gasOut, `${name}.sol`, `${name}.json`), 'utf8'));
+    // Use solc's original metadata. It omits viaIR when the legacy pipeline is used.
+    const { compiler, settings } = JSON.parse(artifact.rawMetadata);
+    assert.equal(compiler.version, `${gasVersion}+commit.7dd6d404`, `Unexpected compiler for ${name}`);
+    assert.equal(settings.compilationTarget[`contracts/test/${name}.sol`], name, `Unexpected target for ${name}`);
+    const actual = {
+      evm: settings.evmVersion,
+      optimizer: settings.optimizer.enabled,
+      optimizerRuns: settings.optimizer.runs,
+      viaIR: settings.viaIR === undefined ? false : settings.viaIR,
+    };
+    assert.deepEqual(actual, gasSettings, `Unexpected compiler settings for ${name}`);
+  }
+  return gasSettings;
+}
+
 const groups = [
   'uint256',
   'U256_helper',
@@ -48,7 +87,9 @@ function parseGas(suites) {
       values[match[2]] = Number(match[3]);
     }
     assert.ok(!rows.has(key), `Duplicate gas comparison: ${key}`);
-    assert.ok(Number.isSafeInteger(values.checked) && values.checked > 0 && Number.isSafeInteger(values.unchecked));
+    for (const side of ['checked', 'unchecked']) {
+      assert.ok(Number.isSafeInteger(values[side]) && values[side] > 0, `Invalid gas measurement: ${key}.${side}`);
+    }
     const [group, operation] = key.split('.');
     rows.set(key, {
       group,
@@ -69,18 +110,17 @@ if (require.main === module) {
     const raw = path.join(folder, 'tests.json');
     const report = path.join(folder, 'measurements.json');
     for (const file of [raw, report]) fs.rmSync(file, { force: true });
-    const stdout = await runForge(['test', '--match-contract', 'GasSavingsTest', '--json', '-vv'], {
+    const stdout = await runForge(['test', '--match-contract', 'GasSavingsTest', '--json', '-vv', '--out', gasOut], {
       capture: true,
-      version: '0.8.19',
+      version: gasVersion,
+      env: gasEnv,
     });
     fs.writeFileSync(raw, stdout);
     const rows = parseGas(JSON.parse(stdout));
     const metadata = {
       foundry: execFileSync('forge', ['--version'], { encoding: 'utf8' }).trim(),
-      solc: execFileSync(await ensureSolc('0.8.19'), ['--version'], { encoding: 'utf8' }).trim(),
-      evm: 'paris',
-      optimizer: false,
-      optimizerRuns: 0,
+      solc: execFileSync(await ensureSolc(gasVersion), ['--version'], { encoding: 'utf8' }).trim(),
+      ...verifyGasArtifacts(),
       operands: [5, 2],
       unaryOperand: 5,
     };
@@ -92,4 +132,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = { parseGas };
+module.exports = { parseGas, verifyGasArtifacts, gasEnv };

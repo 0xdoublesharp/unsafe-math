@@ -1,6 +1,6 @@
 # Gas report
 
-Measured on 2026-11-08 with Foundry v1.9.0 and Solidity 0.8.19+commit.7dd6d404. The target is Paris, with the optimizer disabled and optimizer runs set to zero.
+Measured on 2026-12-14 with forgeds `4ca15fcba25aa61a1b436d28b428e30b459f3d56` and Solidity 0.8.19+commit.7dd6d404. The target is Paris, with via-IR and the optimizer disabled and optimizer runs set to zero.
 
 All **97 comparisons passed** after the coverage run. The 55 arithmetic comparisons assert equal results and lower gas than checked Solidity. The other 42 compare results and record wrapper overhead without requiring a saving.
 
@@ -49,11 +49,13 @@ Ordinary Solidity does not add overflow checks to these operations. Wrapper call
 
 | Operations | Ordinary Solidity | U256 helper | I256 helper | U256 / I256 operator |
 | :--- | ---: | ---: | ---: | ---: |
-| and, or, xor | 21 | 132 | 84 | 69 |
-| not | 18 | 104 | 61 | 61 |
+| and, or, xor | 21 | 84 | 84 | 69 |
+| not | 18 | 61 | 61 | 61 |
 | eq, lt, gt | 21 | 84 | 84 | 69 |
 | neq, lte, gte | 24 | 87 | 87 | 72 |
 | lshift, rshift | 24 | 87 | Not provided | Not overloadable |
+
+Version 0.0.19 applies each bitwise operation directly to the unwrapped integer. Compared with 0.0.18, the `U256` helpers save 48 gas for each binary operation and 43 gas for `not` under the settings above. With Solidity 0.8.38, via-IR and 200 optimizer runs, the `TestUnsafeMathU256` contract produced identical executable bytecode for both versions after excluding compiler metadata.
 
 Shift gas measurements use a primitive count of 2. Correctness tests cover all four shift overloads, including wrapped counts.
 
@@ -67,6 +69,6 @@ pnpm test:gas
 pnpm validate
 ```
 
-`test:gas` explicitly selects Solidity 0.8.19 regardless of the 0.8.38 correctness-test default. Coverage instrumentation never supplies the gas measurements. The report parser requires exactly 97 successful tests, both measurements for every test, and the full expected operation list. It clears old reports before each run.
+`test:gas` pins the compiler, EVM, optimizer and via-IR settings above and verifies them against the compiler metadata for all ten measured contracts. Coverage instrumentation never supplies the gas measurements. The report parser requires exactly 97 successful tests, two positive measurements per test, and the full expected operation list. It clears old reports before each run.
 
 Raw test output and measurement JSON remain under `<UNSAFE_MATH_BUILD_DIR>/gas/` on Scratch. Only this summary and the chart belong in the package. The readings apply to the compiler settings above; benchmark the contracts and settings you deploy.

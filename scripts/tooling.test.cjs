@@ -59,6 +59,35 @@ test('raw LCOV misses cannot hide behind a complete summary', () => {
   assert.throws(() => verifyCoverage(summary, lcov.replace('LH:1', 'LH:0')));
 });
 
+test('LCOV requires one definition and one hit record per overloaded function', () => {
+  const { summary, lcov } = completeCoverage();
+  const report = lcov
+    .replace('FN:1,f0\nFNDA:1,f0', 'FN:15,UnsafeMath.add.0\nFNDA:1,UnsafeMath.add.0')
+    .replace('FN:1,f1\nFNDA:1,f1', 'FN:25,UnsafeMath.add.1\nFNDA:2,UnsafeMath.add.1');
+  assert.doesNotThrow(() => verifyCoverage(summary, report));
+  for (const bad of [
+    report.replace('FN:25,UnsafeMath.add.1\n', ''),
+    report.replace('FNDA:2,UnsafeMath.add.1\n', ''),
+    report.replace('FN:25,UnsafeMath.add.1', 'FN:25,UnsafeMath.add.0'),
+    report.replace('FNDA:2,UnsafeMath.add.1', 'FNDA:2,UnsafeMath.add.0'),
+    report.replace('FNDA:2,UnsafeMath.add.1', 'FNDA:2,UnsafeMath.add.2'),
+  ]) {
+    assert.throws(() => verifyCoverage(summary, bad));
+  }
+});
+
+test('duplicate LCOV lines and branch paths cannot replace missing ones', () => {
+  const { summary, lcov } = completeCoverage();
+  const totals = summary.replace('100.00% (1/1)', '100.00% (2/2)').replace('N/A (0/0)', '100.00% (2/2)');
+  const report = lcov
+    .replace('LF:1\nLH:1', 'DA:2,3\nLF:2\nLH:2')
+    .replace('BRF:0\nBRH:0', 'BRDA:2,0,0,1\nBRDA:2,0,1,3\nBRF:2\nBRH:2');
+  assert.doesNotThrow(() => verifyCoverage(totals, report));
+  assert.throws(() => verifyCoverage(totals, report.replace('DA:2,3', 'DA:1,3')));
+  assert.throws(() => verifyCoverage(totals, report.replace('BRDA:2,0,1,3', 'BRDA:2,0,0,3')));
+  assert.throws(() => verifyCoverage(totals, report.replace('BRDA:2,0,1,3', 'BRDA:2,0,1,-')));
+});
+
 test('rounded percentages and omitted function denominators are rejected', () => {
   const { summary, lcov } = completeCoverage();
   assert.throws(() => verifyCoverage(summary.replace('100.00% (1/1)', '100.00% (99999/100000)'), lcov));

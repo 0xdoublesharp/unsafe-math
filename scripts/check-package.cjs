@@ -29,6 +29,13 @@ const { testPrimitive } = require('./check-compat.cjs');
       'contracts/types/U256.sol',
       'docs/assets/hero.svg',
       'docs/assets/gas-savings.svg',
+      'docs/formal-verification.md',
+      'verification/lean/Arithmetic.lean',
+      'verification/lean/Bitwise.lean',
+      'verification/lean/Conversions.lean',
+      'verification/lean/Division.lean',
+      'verification/lean/lean-toolchain',
+      'verification/lean/check.cjs',
     ].sort();
     assert.deepEqual(receipt.files.map((file) => file.path).sort(), expected, 'Unexpected package contents');
     assert.equal(
@@ -37,7 +44,7 @@ const { testPrimitive } = require('./check-compat.cjs');
       'Archive escaped Scratch'
     );
     execFileSync('tar', ['-xzf', receipt.filename, '-C', dir]);
-    for (const file of expected.filter((file) => file.endsWith('.sol'))) {
+    for (const file of expected.filter((file) => file !== 'package.json')) {
       assert.equal(
         fs.readFileSync(path.join(dir, 'package', file), 'utf8'),
         fs.readFileSync(path.join(root, file), 'utf8'),

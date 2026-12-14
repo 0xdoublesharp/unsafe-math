@@ -29,6 +29,7 @@ contract GasSavingsTest is TestBase {
         require(ok, 'unchecked call reverted');
         (uint256 unsafeGas, uint256 unsafeResult) = abi.decode(returned, (uint256, uint256));
         eq(unsafeResult, checkedResult);
+        require(checkedGas > 0 && unsafeGas > 0, 'missing gas measurement');
         if (saves) require(unsafeGas < checkedGas, 'arithmetic must save gas');
         emit log_named_uint(string.concat(label, '.checked'), checkedGas);
         emit log_named_uint(string.concat(label, '.unchecked'), unsafeGas);
