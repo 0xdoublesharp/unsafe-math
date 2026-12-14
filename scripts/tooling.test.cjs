@@ -5,7 +5,8 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { verifyCoverage, files, functionCounts } = require('./check-coverage.cjs');
 const { parseGas } = require('./gas-report.cjs');
-const { verifyForge } = require('./forge.cjs');
+const { verifyForge, outputArgs } = require('./forge.cjs');
+const { outputDir } = require('./paths.cjs');
 
 test('build paths default to the checkout and accept only absolute overrides', () => {
   const root = path.resolve(__dirname, '..');
@@ -153,6 +154,32 @@ test('gas report rejects duplicates and unexpected comparisons', () => {
   const extra = gasFixture();
   extra.suite.test_results.unexpected = { status: 'Success', decoded_logs: [] };
   assert.throws(() => parseGas(extra));
+});
+
+test('builds use explicit Foundry paths without overriding consumer outputs', () => {
+  for (const command of ['build', 'test', 'coverage']) {
+    assert.deepEqual(outputArgs([command]), [
+      command,
+      '--out',
+      path.join(outputDir, '0.8.38', 'out'),
+      '--cache-path',
+      path.join(outputDir, '0.8.38', 'cache'),
+    ]);
+  }
+  assert.deepEqual(outputArgs(['test'], '0.8.19'), [
+    'test',
+    '--out',
+    path.join(outputDir, '0.8.19', 'out'),
+    '--cache-path',
+    path.join(outputDir, '0.8.19', 'cache'),
+  ]);
+  for (const args of [
+    ['fmt'],
+    ['test', '--out', 'artifacts', '--cache-path', 'data'],
+    ['build', '-o', 'out', '--cache-path=cache'],
+  ]) {
+    assert.deepEqual(outputArgs(args), args);
+  }
 });
 
 test('launcher accepts the pinned fork under either executable name and the supported upstream release', () => {

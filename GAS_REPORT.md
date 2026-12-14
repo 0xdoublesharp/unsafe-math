@@ -69,6 +69,6 @@ pnpm test:gas
 pnpm validate
 ```
 
-`test:gas` pins the compiler, EVM, optimizer and via-IR settings above and verifies them against the compiler metadata for all ten measured contracts. Coverage instrumentation never supplies the gas measurements. The report parser requires exactly 97 successful tests, two positive measurements per test, and the full expected operation list. It clears old reports before each run.
+`test:gas` pins the compiler, EVM, optimizer and via-IR settings above and verifies them against the compiler metadata for all ten measured contracts. Each Solidity version has its own cache and artifact directory. Coverage instrumentation never supplies the gas measurements. The report parser requires exactly 97 successful tests, two positive measurements per test, and the full expected operation list. It clears old reports before each run.
 
 The report writes raw test output to `gas/tests.json` and measurements to `gas/measurements.json` under the build directory (default `.unsafe-math/`). The readings apply to the compiler settings above. Benchmark the contracts and settings you deploy.

@@ -3,11 +3,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { outputDir } = require('./paths.cjs');
-const { runForge } = require('./forge.cjs');
+const { runForge, compilerDir } = require('./forge.cjs');
 const { ensureSolc } = require('./solc.cjs');
 
 const gasVersion = '0.8.19';
-const gasOut = path.join(outputDir, 'out');
+const gasOut = path.join(compilerDir(gasVersion), 'out');
 const gasSettings = { evm: 'paris', optimizer: false, optimizerRuns: 0, viaIR: false };
 const gasEnv = {
   FOUNDRY_EVM_VERSION: gasSettings.evm,
@@ -110,7 +110,7 @@ if (require.main === module) {
     const raw = path.join(folder, 'tests.json');
     const report = path.join(folder, 'measurements.json');
     for (const file of [raw, report]) fs.rmSync(file, { force: true });
-    const stdout = await runForge(['test', '--match-contract', 'GasSavingsTest', '--json', '-vv', '--out', gasOut], {
+    const stdout = await runForge(['test', '--match-contract', 'GasSavingsTest', '--json', '-vv'], {
       capture: true,
       version: gasVersion,
       env: gasEnv,

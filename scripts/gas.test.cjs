@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const { gasEnv, parseGas, verifyGasArtifacts } = require('./gas-report.cjs');
+const { outputDir } = require('./paths.cjs');
 
 const source = fs.readFileSync(path.join(__dirname, '../test/Gas.t.sol'), 'utf8');
 
@@ -29,6 +30,7 @@ test('gas runs pin the compiler settings and verify both references and every me
   });
   const checked = [];
   const settings = verifyGasArtifacts((file) => {
+    assert.equal(path.dirname(path.dirname(file)), path.join(outputDir, '0.8.19', 'out'));
     const name = path.basename(file, '.json');
     checked.push(name);
     return artifact(name);

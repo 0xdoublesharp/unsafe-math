@@ -2,8 +2,8 @@
 src = "contracts"
 test = "test"
 libs = []
-out = "${UNSAFE_MATH_BUILD_DIR}/out"
-cache_path = "${UNSAFE_MATH_BUILD_DIR}/cache"
+out = ".unsafe-math/out"
+cache_path = ".unsafe-math/cache"
 solc_version = "0.8.38"
 auto_detect_solc = false
 evm_version = "paris"
@@ -11,14 +11,14 @@ optimizer = false
 optimizer_runs = 0
 dynamic_test_linking = false
 gas_snapshot_emit = false
-test_failures_file = "${UNSAFE_MATH_BUILD_DIR}/test-failures"
-snapshots = "${UNSAFE_MATH_BUILD_DIR}/snapshots"
-fs_permissions = [{ access = "read", path = "${UNSAFE_MATH_BUILD_DIR}/out" }]
+test_failures_file = ".unsafe-math/test-failures"
+snapshots = ".unsafe-math/snapshots"
+fs_permissions = [{ access = "read", path = ".unsafe-math/out" }]
 
 [profile.default.fuzz]
 runs = 256
 seed = "0x7b19a2d3e4f5"
-failure_persist_dir = "${UNSAFE_MATH_BUILD_DIR}/fuzz-failures"
+failure_persist_dir = ".unsafe-math/fuzz-failures"
 
 [fmt]
 line_length = 120

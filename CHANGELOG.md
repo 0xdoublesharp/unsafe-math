@@ -5,6 +5,7 @@
 - Compare Lean and compiled Solidity against the same independent TypeScript BigInt reference in CI. Each comparison checks 95 results for each of 256 input pairs.
 - Prove that the bounded shift evaluator agrees with 256-bit logical shifts for every shift count. The package includes all 44 public Lean theorems and the standalone checker.
 - Simplify development setup. Build outputs now default to the ignored `.unsafe-math/` directory. An absolute `UNSAFE_MATH_BUILD_DIR` still overrides it.
+- Separate Foundry artifacts and caches by compiler version so repeated validation runs use the intended compiler for gas measurements.
 - Clarify bitwise masks, shifts, casts, and exceptional arithmetic in Solidity comments. The public APIs and executable Solidity code are unchanged.
 
 ## 0.0.19, 2026-12-14
